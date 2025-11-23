@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>くじ引き確率計算</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .input-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: inline-block;
+            width: 200px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="number"] {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 150px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .lottery-inputs {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .lottery-input-row {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        .lottery-input-row label {
+            width: 100px;
+        }
+        .results {
+            margin-top: 30px;
+        }
+        .result-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .result-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background-color: white;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .highlight {
+            background-color: #fffacd !important;
+        }
+        .error {
+            color: red;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .simulation-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .simulation-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 16px;
+        }
+        .person-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .person-box {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            position: relative;
+        }
+        .person-box:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            white-space: nowrap;
+            font-size: 12px;
+            z-index: 1000;
+            margin-bottom: 5px;
+        }
+        .rank-1 { background-color: #FFD700; color: #333; }
+        .rank-2 { background-color: #C0C0C0; color: #333; }
+        .rank-3 { background-color: #CD7F32; color: white; }
+        .rank-4 { background-color: #4CAF50; color: white; }
+        .rank-miss { background-color: #9E9E9E; color: white; }
+        .summary-stats {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .summary-stats span {
+            display: inline-block;
+            margin-right: 15px;
+        }
+        .stats-loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 16px;
+        }
+        .stats-table {
+            margin-top: 15px;
+        }
+        .stats-note {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            font-size: 13px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 くじ引き確率計算</h1>
+        
+        <div class="input-section">
+            <h2>基本設定</h2>
+            <p style="color: #666; margin-bottom: 15px; font-size: 14px;">
+                ※ くじは「当たり」と「はずれ」の2種類のみ。等級は引いた当たりの回数で決まります。
+            </p>
+            <div class="input-group">
+                <label for="numPeople">参加人数 (N):</label>
+                <input type="number" id="numPeople" min="1" value="25">
+            </div>
+            <div class="input-group">
+                <label for="numDraws">くじ引き回数 (X):</label>
+                <input type="number" id="numDraws" min="1" max="10" value="4">
+            </div>
+            <div class="input-group">
+                <label for="totalTickets">くじの総数:</label>
+                <input type="number" id="totalTickets" min="1" value="100">
+            </div>
+            <button onclick="generateLotteryInputs()">くじの枚数を設定</button>
+            
+            <div id="lotteryInputs" class="lottery-inputs" style="display:none;">
+                <h3>くじの設定</h3>
+                <p style="color: #666; margin-bottom: 10px; font-size: 13px;">
+                    くじは当たり/はずれの2種類のみ。下記は当たりくじの総枚数です。
+                </p>
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label for="totalHitTickets"><strong>当たりくじの枚数:</strong></label>
+                    <input type="number" id="totalHitTickets" min="0" value="20" style="font-weight: bold;" oninput="updateMissTickets()">
+                </div>
+                <hr style="margin: 15px 0; border: none; border-top: 1px solid #ddd;">
+                <p style="color: #666; margin-bottom: 10px; font-size: 13px;">
+                    <strong>等級の判定基準</strong>（当たりくじを引いた回数）
+                </p>
+                <div id="lotteryInputFields"></div>
+                <div style="margin-top: 15px; padding: 10px; background-color: #e8f5e9; border-radius: 4px;">
+                    <strong>はずれくじ: <span id="missTickets">-</span> 枚</strong>
+                    <span style="margin-left: 10px; color: #666;">(総数 - 当たりくじの合計)</span>
+                </div>
+                <button onclick="calculate()">計算実行</button>
+            </div>
+            
+            <div id="error" class="error"></div>
+        </div>
+        
+        <div id="results" class="results" style="display:none;">
+            <div class="result-section">
+                <h2>📊 各等級の当選確率</h2>
+                <table id="probabilityTable">
+                    <thead>
+                        <tr>
+                            <th>結果</th>
+                            <th>確率 (%)</th>
+                            <th>期待値表示</th>
+                        </tr>
+                    </thead>
+                    <tbody id="probabilityTableBody"></tbody>
+                </table>
+            </div>
+            
+            <div class="result-section">
+                <h2>📊 1000回シミュレーション統計</h2>
+                <p style="color: #666; margin-bottom: 15px;">
+                    1000回のシミュレーションを実行し、各等級の出現人数の平均・分散・標準偏差を計算します。
+                </p>
+                <button onclick="run1000Simulation()" style="margin-bottom: 15px;">📊 1000回シミュレーション実行</button>
+                <div id="stats1000Results"></div>
+            </div>
+            
+            <div class="result-section">
+                <h2>🎲 シミュレーション実行</h2>
+                <p style="color: #666; margin-bottom: 15px;">
+                    実際にくじ引きをシミュレーションして、結果を視覚的に確認できます。
+                </p>
+                <button onclick="runSimulation()" style="margin-bottom: 15px;">🎲 シミュレーション実行</button>
+                <div id="simulationResults"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="aaa.js"></script>
+</body>
+</html>
